@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>朕即天下專屬賽特房</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Poppins','Noto Serif TC',serif;
+    background:#0a0a12;
+    color:#fff;
+    padding:24px 0 60px;
+    overflow-x:hidden;
+}
+
+/* 背景 */
+.neon-grid,.scanline{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+.neon-grid{
+    background:
+        linear-gradient(90deg, rgba(255,215,100,.18) 1px, transparent 1px),
+        linear-gradient(rgba(255,215,100,.18) 1px, transparent 1px);
+    background-size:60px 60px;
+    z-index:-2;
+}
+.scanline{
+    background:linear-gradient(180deg,transparent,rgba(255,215,100,.12),transparent);
+    z-index:-1;
+    animation:scan 6s linear infinite;
+}
+@keyframes scan{
+    from{transform:translateY(-100%)}
+    to{transform:translateY(100%)}
+}
+
+/* 標題 */
+.main-title{
+    text-align:center;
+    font-size:clamp(28px,6vw,56px);
+    color:#ffd86b;
+    text-shadow:0 0 20px #ffcc55,0 0 60px #ff9900;
+}
+.subtitle-note{
+    text-align:center;
+    font-size:clamp(14px,4vw,22px);
+    color:#ffebb3;
+    margin-bottom:6px;
+}
+.timer{
+    text-align:center;
+    color:#7be8ff;
+    margin-bottom:20px;
+}
+
+/* 房間 */
+.rooms{
+    width:92%;
+    max-width:900px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:16px;
+}
+.room-box{
+    padding:16px 10px;
+    border-radius:16px;
+    background:rgba(0,20,40,.85);
+    border:1px solid #00ffff33;
+    box-shadow:0 0 16px #00ffff33;
+    text-align:center;
+}
+.room-title{color:#8feaff;font-size:14px}
+.room-number{
+    font-size:36px;
+    color:#7be8ff;
+    text-shadow:0 0 12px #00eaff;
+}
+.suggestion{font-size:13px;color:#ffe9a8}
+
+.glow{
+    border:2px solid #00ffff;
+    box-shadow:0 0 30px #00ffff,0 0 80px #0099ff;
+    animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+    0%,100%{box-shadow:0 0 20px #00ffff88}
+    50%{box-shadow:0 0 60px #00ffff}
+}
+</style>
+</head>
+
+<body>
+<div class="neon-grid"></div>
+<div class="scanline"></div>
+
+<h1 class="main-title">朕即天下專屬賽特房</h1>
+<div class="subtitle-note">僅供朕天下 1 專用</div>
+<div class="timer" id="timer">更新倒數：--:--:--</div>
+<div class="rooms" id="rooms"></div>
+
+<script>
+const TOTAL_ROOMS = 30;
+const UPDATE_INTERVAL = 60 * 60 * 1000;
+let nextUpdate = Date.now() + UPDATE_INTERVAL;
+
+const suggestions = [
+ "消9弓買一次","連消4後找5眼","自動100轉後找消8蛇",
+ "開BIG WIN後追買","手動50轉後找7眼","版面乾淨可以買",
+ "進免遊後找倍數","免遊三次沒回本換房",
+ "平轉吃到5倍以上","七顆黃寶石","三個大圖對子"
+];
+
+function generateRooms(){
+    const nums = new Set();
+    while(nums.size < TOTAL_ROOMS){
+        nums.add(Math.floor(Math.random()*3000)+1);
+    }
+    return [...nums].map((n,i)=>({
+        number:n,
+        suggestion:suggestions[i % suggestions.length]
+    }));
+}
+
+function renderRooms(data){
+    const box = document.getElementById("rooms");
+    box.innerHTML="";
+    data.forEach((r,i)=>{
+        const d=document.createElement("div");
+        d.className="room-box"+(i<3?" glow":"");
+        d.innerHTML=`
+            <div class="room-title">目前新房</div>
+            <div class="room-number">${r.number}</div>
+            <div class="suggestion">建議：${r.suggestion}</div>
+        `;
+        box.appendChild(d);
+    });
+}
+
+let rooms = generateRooms();
+renderRooms(rooms);
+
+setInterval(()=>{
+    const diff = nextUpdate - Date.now();
+    if(diff <= 0){
+        rooms = generateRooms();
+        renderRooms(rooms);
+        nextUpdate = Date.now() + UPDATE_INTERVAL;
+        return;
+    }
+    const h=String(diff/3600000|0).padStart(2,0);
+    const m=String(diff%3600000/60000|0).padStart(2,0);
+    const s=String(diff%60000/1000|0).padStart(2,0);
+    document.getElementById("timer").textContent =
+        更新倒數：${h}:${m}:${s};
+},1000);
+</script>
+
+</body>
+</html>
